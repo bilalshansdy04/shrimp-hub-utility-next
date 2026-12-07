@@ -2,17 +2,24 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, FileUp, HardDrive, Lock, WifiOff } from 'lucide-react';
+import { ArrowRight, FileUp, HardDrive, ShieldCheck, Zap } from 'lucide-react';
 import { useRef, useState } from 'react';
 import CommandPalette from './CommandPalette';
+import FeatureCarousel from './FeatureCarousel';
 import GroupedNavbar from './GroupedNavbar';
 import { TOOL_GROUPS } from '../data/tools';
+
+interface DroppedFileInfo {
+    name: string;
+    sizeLabel: string;
+    kind: 'pdf' | 'image' | 'other';
+}
 
 export default function WelcomeClient() {
     const router = useRouter();
     const searchDialogRef = useRef<HTMLDialogElement>(null);
-    const [droppedFileName, setDroppedFileName] = useState<string | null>(null);
-    const [droppedFileSize, setDroppedFileSize] = useState<string | null>(null);
+    const [droppedFile, setDroppedFile] = useState<DroppedFileInfo | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
     const openSearch = () => {
         searchDialogRef.current?.showModal();
@@ -21,9 +28,39 @@ export default function WelcomeClient() {
     const handleQuickDrop = (files: FileList | null) => {
         if (!files || files.length === 0) return;
         const file = files[0];
-        setDroppedFileName(file.name);
-        setDroppedFileSize(`${(file.size / 1024).toFixed(1)} KB`);
+        const lower = file.name.toLowerCase();
+        const kind: DroppedFileInfo['kind'] =
+            file.type === 'application/pdf' || lower.endsWith('.pdf')
+                ? 'pdf'
+                : file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic)$/i.test(lower)
+                  ? 'image'
+                  : 'other';
+
+        const sizeLabel =
+            file.size >= 1024 * 1024
+                ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+                : `${(file.size / 1024).toFixed(1)} KB`;
+
+        setDroppedFile({ name: file.name, sizeLabel, kind });
     };
+
+    const quickSuggestions =
+        droppedFile?.kind === 'image'
+            ? [
+                  { label: 'Scan Dokumen', href: '/tools/scan-dokumen', primary: true },
+                  { label: 'Kompres Gambar', href: '/tools/compress-image', primary: false },
+                  { label: 'JPG ke PDF', href: '/tools/jpg-to-pdf', primary: false },
+              ]
+            : droppedFile?.kind === 'pdf'
+              ? [
+                    { label: 'Gabungkan PDF', href: '/tools/merge-pdf', primary: true },
+                    { label: 'Kompres PDF', href: '/tools/compress-pdf', primary: false },
+                    { label: 'PDF ke JPG', href: '/tools/pdf-to-jpg', primary: false },
+                ]
+              : [
+                    { label: 'Scan Dokumen', href: '/tools/scan-dokumen', primary: true },
+                    { label: 'Buka Alat PDF', href: '/tools/merge-pdf', primary: false },
+                ];
 
     return (
         <>
@@ -32,49 +69,57 @@ export default function WelcomeClient() {
 
                 <main>
                     {/* Hero Section */}
-                    <section className="mx-auto max-w-[1280px] px-6 pt-16 pb-20 md:pt-24 md:pb-28">
+                    <section className="shrimp-fade-up mx-auto max-w-[1280px] px-6 pt-14 pb-16 md:pt-20 md:pb-24">
                         <div className="grid items-center gap-12 lg:grid-cols-12">
                             <div className="lg:col-span-7">
                                 <p
-                                    className="mb-4 inline-flex items-center gap-2 rounded-[4px] border px-2.5 py-1 font-mono text-[12px]"
+                                    className="mb-4 inline-flex items-center gap-2 rounded-[4px] border px-3 py-1 text-[12px] font-medium"
                                     style={{
                                         borderColor: 'var(--border-hairline)',
                                         backgroundColor: 'var(--bg-card)',
                                         color: 'var(--text-secondary)',
                                     }}
                                 >
-                                    <span>Zero upload</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>Rust WASM &amp; Web Workers</span>
+                                    <ShieldCheck
+                                        className="h-3.5 w-3.5 shrink-0"
+                                        style={{ color: 'var(--color-positive)' }}
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                    />
+                                    <span>Aman di HP &amp; Laptop · File tidak pernah dikirim ke internet</span>
                                 </p>
 
                                 <h1
-                                    className="font-serif text-[40px] leading-[1.04] tracking-[-0.02em] md:text-[64px]"
+                                    className="font-serif text-[40px] leading-[1.04] tracking-[-0.02em] md:text-[62px]"
                                     style={{ color: 'var(--text-primary)' }}
                                 >
-                                    Olah dokumen dan media langsung di perangkatmu
+                                    Edit PDF, scan dokumen, dan rapikan foto langsung di perangkatmu.
                                 </h1>
 
                                 <p
-                                    className="mt-6 max-w-[36rem] text-[18px] leading-[28px]"
+                                    className="mt-6 max-w-[38rem] text-[17px] leading-[28px]"
                                     style={{ color: 'var(--text-secondary)' }}
                                 >
-                                    Gabung PDF, kompres gambar, hingga transkrip konten tanpa mengunggah satu byte pun
-                                    ke server. Semua berjalan rapi di browser.
+                                    File pribadimu tidak pernah dikirim ke server atau cloud mana pun. Semua dikerjakan
+                                    langsung di browser — cepat, gratis, dan aman untuk KTP, kontrak, atau tugas.
                                 </p>
 
                                 <div className="mt-8 flex flex-wrap items-center gap-3">
                                     <Link
-                                        href="/tools/merge-pdf"
-                                        className="inline-flex h-11 items-center gap-2 rounded-[8px] px-5 text-[14px] font-medium transition-colors"
+                                        href="/tools/scan-dokumen"
+                                        className="group inline-flex h-11 items-center gap-2 rounded-[8px] px-5 text-[14px] font-medium transition-opacity hover:opacity-90"
                                         style={{
                                             backgroundColor: 'var(--color-accent)',
                                             color: 'var(--color-accent-fg)',
                                             boxShadow: 'var(--shadow-sm)',
                                         }}
                                     >
-                                        <span>Buka alat PDF</span>
-                                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                                        <span>Mulai Scan Dokumen</span>
+                                        <ArrowRight
+                                            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                                            strokeWidth={1.5}
+                                            aria-hidden="true"
+                                        />
                                     </Link>
 
                                     <a
@@ -86,24 +131,30 @@ export default function WelcomeClient() {
                                             color: 'var(--text-primary)',
                                         }}
                                     >
-                                        Lihat semua grup
+                                        Jelajahi Semua Alat
                                     </a>
                                 </div>
                             </div>
 
-                            {/* Interactive Quick-Dropzone Preview (One Bright Moment) */}
+                            {/* Smart Interactive Quick-Dropzone */}
                             <div className="lg:col-span-5">
                                 <label
-                                    onDragOver={(e) => e.preventDefault()}
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        setIsDragging(true);
+                                    }}
+                                    onDragLeave={() => setIsDragging(false)}
                                     onDrop={(e) => {
                                         e.preventDefault();
+                                        setIsDragging(false);
                                         handleQuickDrop(e.dataTransfer.files);
                                     }}
-                                    className="block cursor-pointer rounded-[16px] border p-6 transition-colors hover:border-[var(--color-accent)]"
+                                    className="shrimp-card-hover block cursor-pointer rounded-[16px] border p-6 transition-all"
                                     style={{
                                         backgroundColor: 'var(--bg-card)',
-                                        borderColor: 'var(--border-hairline)',
+                                        borderColor: isDragging ? 'var(--color-accent)' : 'var(--border-hairline)',
                                         boxShadow: 'var(--shadow-float)',
+                                        transform: isDragging ? 'scale(1.015)' : undefined,
                                     }}
                                 >
                                     <input
@@ -129,36 +180,50 @@ export default function WelcomeClient() {
                                             <FileUp className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                                         </div>
 
-                                        {droppedFileName ? (
+                                        {droppedFile ? (
                                             <>
-                                                <p className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                                                    {droppedFileName}
+                                                <p className="max-w-full truncate text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                                                    {droppedFile.name}
                                                 </p>
                                                 <p className="mt-1 font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                                                    {droppedFileSize} · Siap diproses lokal
+                                                    {droppedFile.sizeLabel} · Tetap aman di perangkatmu
                                                 </p>
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.preventDefault();
-                                                        router.push('/tools/merge-pdf');
-                                                    }}
-                                                    className="mt-4 inline-flex h-8 items-center rounded-[8px] px-3 text-[13px] font-medium"
-                                                    style={{
-                                                        backgroundColor: 'var(--color-accent)',
-                                                        color: 'var(--color-accent-fg)',
-                                                    }}
-                                                >
-                                                    Lanjut ke workspace
-                                                </button>
+                                                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                                    {quickSuggestions.map((s) => (
+                                                        <button
+                                                            key={s.href}
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                router.push(s.href);
+                                                            }}
+                                                            className="inline-flex h-8 items-center rounded-[8px] border px-3 text-[12px] font-medium"
+                                                            style={
+                                                                s.primary
+                                                                    ? {
+                                                                          backgroundColor: 'var(--color-accent)',
+                                                                          color: 'var(--color-accent-fg)',
+                                                                          borderColor: 'transparent',
+                                                                      }
+                                                                    : {
+                                                                          backgroundColor: 'var(--bg-card)',
+                                                                          color: 'var(--text-primary)',
+                                                                          borderColor: 'var(--border-hairline)',
+                                                                      }
+                                                            }
+                                                        >
+                                                            {s.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
                                             </>
                                         ) : (
                                             <>
                                                 <p className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                                                    Jatuhkan file PDF atau gambar di sini
+                                                    Jatuhkan file PDF atau foto di sini
                                                 </p>
-                                                <p className="mt-1 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-                                                    Tidak ada koneksi upload ke server — cek tab Network browser
+                                                <p className="mt-1.5 text-[13px] leading-[19px]" style={{ color: 'var(--text-muted)' }}>
+                                                    File hanya dibuka di perangkatmu — tidak dikirim ke mana-mana
                                                 </p>
                                             </>
                                         )}
@@ -168,6 +233,92 @@ export default function WelcomeClient() {
                         </div>
                     </section>
 
+                    {/* 3 Simple Privacy Guarantee Cards (Everyday Language) */}
+                    <section
+                        className="border-t py-14"
+                        style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-page)' }}
+                    >
+                        <div className="mx-auto grid max-w-[1280px] gap-6 px-6 md:grid-cols-3">
+                            <div
+                                className="shrimp-card-hover rounded-[12px] border p-5"
+                                style={{
+                                    borderColor: 'var(--border-hairline)',
+                                    backgroundColor: 'var(--bg-card)',
+                                    boxShadow: 'var(--shadow-sm)',
+                                }}
+                            >
+                                <div className="flex items-center gap-2.5">
+                                    <ShieldCheck
+                                        className="h-4 w-4 shrink-0"
+                                        style={{ color: 'var(--color-accent)' }}
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                    />
+                                    <h2 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                                        Tidak pernah keluar dari HP / Laptop
+                                    </h2>
+                                </div>
+                                <p className="mt-2 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
+                                    File Anda tidak diunggah ke server mana pun. Ibarat mengedit di meja kerja sendiri,
+                                    bukan menitipkan dokumen ke orang lain.
+                                </p>
+                            </div>
+
+                            <div
+                                className="shrimp-card-hover rounded-[12px] border p-5"
+                                style={{
+                                    borderColor: 'var(--border-hairline)',
+                                    backgroundColor: 'var(--bg-card)',
+                                    boxShadow: 'var(--shadow-sm)',
+                                }}
+                            >
+                                <div className="flex items-center gap-2.5">
+                                    <Zap
+                                        className="h-4 w-4 shrink-0"
+                                        style={{ color: 'var(--color-accent)' }}
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                    />
+                                    <h2 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                                        Cepat &amp; hemat kuota
+                                    </h2>
+                                </div>
+                                <p className="mt-2 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
+                                    File PDF, foto, dan hasil scan tidak perlu diunggah ke server — prosesnya instan dan
+                                    tidak memakan kuota unggah (kecuali fitur ambil tautan sosmed).
+                                </p>
+                            </div>
+
+                            <div
+                                className="shrimp-card-hover rounded-[12px] border p-5"
+                                style={{
+                                    borderColor: 'var(--border-hairline)',
+                                    backgroundColor: 'var(--bg-card)',
+                                    boxShadow: 'var(--shadow-sm)',
+                                }}
+                            >
+                                <div className="flex items-center gap-2.5">
+                                    <HardDrive
+                                        className="h-4 w-4 shrink-0"
+                                        style={{ color: 'var(--color-accent)' }}
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                    />
+                                    <h2 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                                        Tanpa daftar &amp; tanpa batas
+                                    </h2>
+                                </div>
+                                <p className="mt-2 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
+                                    Tidak perlu buat akun, tidak ada watermark, dan tidak ada batas jumlah file per
+                                    hari. Langsung pakai dan unduh hasilnya.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Interactive Feature Carousel */}
+                    <FeatureCarousel />
+
                     {/* 5-Group Bento Directory */}
                     <section
                         id="grup-alat"
@@ -175,12 +326,13 @@ export default function WelcomeClient() {
                         style={{ borderColor: 'var(--border-hairline)' }}
                     >
                         <div className="mx-auto max-w-[1280px] px-6">
-                            <div className="mb-12 max-w-[36rem]">
+                            <div className="mb-12 max-w-[38rem]">
                                 <h2 className="text-[28px] font-medium leading-[1.15]" style={{ color: 'var(--text-primary)' }}>
-                                    Lima grup alat dalam satu meja kerja
+                                    Semua alat rapi dalam 5 kategori
                                 </h2>
                                 <p className="mt-3 text-[15px] leading-[22px]" style={{ color: 'var(--text-secondary)' }}>
-                                    Setiap grup dipisahkan di navigasi atas agar tetap ringkas saat berpindah tugas.
+                                    Pilih langsung alat yang kamu butuhkan — dari scan kertas, rapikan PDF, hingga unduh
+                                    konten media sosial.
                                 </p>
                             </div>
 
@@ -188,7 +340,7 @@ export default function WelcomeClient() {
                                 {TOOL_GROUPS.map((group) => (
                                     <div
                                         key={group.id}
-                                        className="flex flex-col justify-between rounded-[12px] border p-6"
+                                        className="shrimp-card-hover flex flex-col justify-between rounded-[12px] border p-6"
                                         style={{
                                             backgroundColor: 'var(--bg-card)',
                                             borderColor: 'var(--border-hairline)',
@@ -215,7 +367,7 @@ export default function WelcomeClient() {
                                             </p>
 
                                             <ul className="mt-5 grid gap-1.5">
-                                                {group.tools.slice(0, 5).map((tool) => (
+                                                {group.tools.slice(0, 6).map((tool) => (
                                                     <li key={tool.slug}>
                                                         <Link
                                                             href={`/tools/${tool.slug}`}
@@ -252,59 +404,15 @@ export default function WelcomeClient() {
                             </div>
                         </div>
                     </section>
-
-                    {/* Privacy Proof Strip */}
-                    <section
-                        className="border-t py-16"
-                        style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-card)' }}
-                    >
-                        <div className="mx-auto grid max-w-[1280px] gap-8 px-6 md:grid-cols-3">
-                            <div className="flex items-start gap-3">
-                                <Lock className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.5} aria-hidden="true" />
-                                <div>
-                                    <h3 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                                        Tanpa upload server
-                                    </h3>
-                                    <p className="mt-1 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
-                                        Dokumen pribadi seperti KTP, kontrak, atau PDF laporan diproses di memori perangkatmu sendiri.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start gap-3">
-                                <WifiOff className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.5} aria-hidden="true" />
-                                <div>
-                                    <h3 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                                        Siap bekerja offline
-                                    </h3>
-                                    <p className="mt-1 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
-                                        Modul WebAssembly dimuat sekali saat dipakai dan disimpan lokal di browser.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start gap-3">
-                                <HardDrive className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.5} aria-hidden="true" />
-                                <div>
-                                    <h3 className="text-[15px] font-medium" style={{ color: 'var(--text-primary)' }}>
-                                        Tanpa akun dan batas file
-                                    </h3>
-                                    <p className="mt-1 text-[13px] leading-[20px]" style={{ color: 'var(--text-secondary)' }}>
-                                        Buka alat yang dibutuhkan dan langsung proses tanpa login atau antrean server.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
                 </main>
 
                 <footer
                     className="border-t py-8"
-                    style={{ borderColor: 'var(--border-hairline)' }}
+                    style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-card)' }}
                 >
                     <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 text-[13px]" style={{ color: 'var(--text-muted)' }}>
-                        <span>ShrimpHub · Dibangun di atas Next.js App Router</span>
-                        <span className="font-mono text-[12px]">Client-side utility hub</span>
+                        <span>ShrimpHub · Aman di perangkatmu, tanpa kirim file ke server</span>
+                        <span className="font-mono text-[12px]">Gratis &amp; tanpa batas</span>
                     </div>
                 </footer>
             </div>

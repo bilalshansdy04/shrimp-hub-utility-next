@@ -143,3 +143,72 @@ progress.shrimp-progress::-moz-progress-bar {
     translate: 100cqi;
   }
 }
+
+@keyframes shrimp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shrimp-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shrimp-scan-beam {
+  0%,
+  100% {
+    top: 8%;
+    opacity: 0.75;
+  }
+  50% {
+    top: 86%;
+    opacity: 1;
+  }
+}
+
+.shrimp-fade-up {
+  animation: shrimp-fade-up 380ms var(--ease-out) both;
+}
+
+.shrimp-slide-enter {
+  animation: shrimp-slide-in 260ms var(--ease-out) both;
+}
+
+.shrimp-scan-beam {
+  animation: shrimp-scan-beam 2.6s ease-in-out infinite;
+}
+
+.shrimp-card-hover {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.shrimp-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shrimp-fade-up,
+  .shrimp-slide-enter,
+  .shrimp-scan-beam {
+    animation: none;
+  }
+  .shrimp-card-hover:hover {
+    transform: none;
+  }
+}
