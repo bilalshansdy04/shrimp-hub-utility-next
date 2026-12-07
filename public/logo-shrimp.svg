@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Antennae -->
+  <path d="M28 40 C20 26, 22 14, 34 8" stroke="#2b160d" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M36 38 C32 24, 38 14, 52 10" stroke="#2b160d" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Small Legs (back) -->
+  <path d="M62 84 C60 92, 56 95, 52 96" stroke="#2b160d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 84 C72 92, 68 95, 64 96" stroke="#2b160d" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Shrimp Curved Body -->
+  <path d="M18 52 C18 38, 42 30, 68 32 C98 34, 114 54, 112 78 C110 92, 102 100, 92 104 L98 114 C91 120, 80 116, 78 106 C70 112, 62 104, 68 96 C78 92, 86 86, 88 76 C90 66, 82 62, 74 66 C60 76, 36 78, 22 64 C19 60, 18 56, 18 52 Z" fill="#f07c48" stroke="#2b160d" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Body Segments -->
+  <path d="M64 33 C70 46, 68 62, 60 72" stroke="#2b160d" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M84 37 C86 50, 82 62, 74 70" stroke="#2b160d" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M101 50 C96 60, 90 68, 84 74" stroke="#2b160d" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M108 72 C100 76, 92 80, 86 84" stroke="#2b160d" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Tail Fin Accent -->
+  <path d="M86 102 L78 106" stroke="#2b160d" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Cute Eyes -->
+  <circle cx="34" cy="54" r="6" fill="#2b160d"/>
+  <circle cx="32.2" cy="52" r="2.2" fill="#ffffff"/>
+  <circle cx="36" cy="56" r="1" fill="#ffffff"/>
+
+  <circle cx="52" cy="56" r="6" fill="#2b160d"/>
+  <circle cx="50.2" cy="54" r="2.2" fill="#ffffff"/>
+  <circle cx="54" cy="58" r="1" fill="#ffffff"/>
+
+  <!-- Happy Smile -->
+  <path d="M40 60 Q43 64 46 60" stroke="#2b160d" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+
+  <!-- Held Utility Tool 1: Crisp Paper Document (left front) -->
+  <g transform="translate(8, 72) rotate(-12)">
+    <path d="M4 4 H24 L32 12 V38 H4 Z" fill="#fdfbf7" stroke="#2b160d" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M24 4 V12 H32" fill="#efe9df" stroke="#2b160d" stroke-width="3.8" stroke-linejoin="round"/>
+    <line x1="10" y1="18" x2="25" y2="18" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>
+    <line x1="10" y1="25" x2="25" y2="25" stroke="#2b160d" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="10" y1="31" x2="20" y2="31" stroke="#2b160d" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Held Utility Tool 2: Mini Wrench (center-front) -->
+  <g transform="translate(46, 74) rotate(24)">
+    <path d="M12 2 C6 2, 2 6, 2 11 C2 15, 5 18, 9 19 L9 36 C9 39, 11 41, 14 41 C17 41, 19 39, 19 36 L19 19 C23 18, 26 15, 26 11 C26 6, 22 2, 16 2 L16 10 L12 10 Z" fill="#e4e4e7" stroke="#2b160d" stroke-width="4.2" stroke-linejoin="round"/>
+    <circle cx="14" cy="35" r="2" fill="#2b160d"/>
+  </g>
+</svg>

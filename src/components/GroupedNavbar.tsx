@@ -104,9 +104,12 @@ export default function GroupedNavbar({ activeGroupId, activeToolSlug, onOpenSea
                         className="flex items-center gap-2 text-[17px] font-semibold tracking-tight"
                         style={{ color: 'var(--text-primary)' }}
                     >
-                        <span
-                            className="inline-block h-2.5 w-2.5 rounded-[3px]"
-                            style={{ backgroundColor: 'var(--color-accent)' }}
+                        <img
+                            src="/logo-shrimp.svg"
+                            alt=""
+                            width={28}
+                            height={28}
+                            className="h-7 w-7 shrink-0"
                             aria-hidden="true"
                         />
                         <span>ShrimpHub</span>

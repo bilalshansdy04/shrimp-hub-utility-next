@@ -1,9 +1,16 @@
 {
-    "name": "ShrimpHub",
-    "short_name": "ShrimpHub",
-    "description": "Alat dokumen PDF, media, transkrip, dan utilitas client-side tanpa upload ke server.",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#f7f4ee",
-    "theme_color": "#c2410c"
+  "name": "ShrimpHub",
+  "short_name": "ShrimpHub",
+  "description": "Alat PDF, scan dokumen, studio gambar, dan utilitas langsung di perangkatmu.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#c2410c",
+  "icons": [
+    {
+      "src": "/logo-shrimp.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }
