@@ -166,6 +166,22 @@ export default function GroupedNavbar({ activeGroupId, activeToolSlug, onOpenSea
                                     </li>
                                 );
                             })}
+                            <li>
+                                <Link
+                                    href="/feedback"
+                                    onMouseEnter={() => setOpenGroupId(null)}
+                                    onClick={() => setOpenGroupId(null)}
+                                    className="inline-flex h-9 items-center whitespace-nowrap rounded-[8px] px-2.5 text-[14px] font-medium transition-colors hover:bg-[var(--bg-raised)] lg:px-3"
+                                    style={{
+                                        color:
+                                            activeToolSlug === 'feedback'
+                                                ? 'var(--color-accent)'
+                                                : 'var(--text-primary)',
+                                    }}
+                                >
+                                    Feedback
+                                </Link>
+                            </li>
                         </ul>
                     </nav>
                 </div>
@@ -365,6 +381,16 @@ export default function GroupedNavbar({ activeGroupId, activeToolSlug, onOpenSea
                             </ul>
                         </div>
                     ))}
+                    <div className="mt-4 border-t pt-3" style={{ borderColor: 'var(--border-hairline)' }}>
+                        <Link
+                            href="/feedback"
+                            onClick={() => setMobileOpen(false)}
+                            className="block rounded-[8px] px-2 py-2 text-[14px] font-medium"
+                            style={{ color: 'var(--color-accent)' }}
+                        >
+                            Feedback &amp; Saran Publik
+                        </Link>
+                    </div>
                 </div>
             )}
         </header>

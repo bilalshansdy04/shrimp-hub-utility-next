@@ -412,7 +412,12 @@ export default function WelcomeClient() {
                 >
                     <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 text-[13px]" style={{ color: 'var(--text-muted)' }}>
                         <span>ShrimpHub · Aman di perangkatmu, tanpa kirim file ke server</span>
-                        <span className="font-mono text-[12px]">Gratis &amp; tanpa batas</span>
+                        <div className="flex items-center gap-4">
+                            <Link href="/feedback" className="font-medium hover:underline" style={{ color: 'var(--color-accent)' }}>
+                                Kirim Feedback
+                            </Link>
+                            <span className="font-mono text-[12px]">Gratis &amp; tanpa batas</span>
+                        </div>
                     </div>
                 </footer>
             </div>
